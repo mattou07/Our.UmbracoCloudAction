@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source srcset="assets/logo.svg" type="image/svg+xml">
+    <img src="assets/logo.png" alt="Our Umbraco Cloud Action logo" width="128" height="128">
+  </picture>
+</p>
+
 # Our Umbraco Cloud Action
 
 This aims to be a comprehensive GitHub Action for deploying to Umbraco Cloud API
