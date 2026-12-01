@@ -9,6 +9,14 @@ The purpose is to have one centralised place to faciliate deployments without
 needing to copy scripts across your various Cloud Projects with a high feature
 set out of the box!
 
+## Quick Start with your agent
+
+Using an AI coding agent? Point it at the [setup runbook](docs/setup-runbook.md)
+and ask it to follow the steps for your repository. The agent first investigates
+your project and proposes a plan with options, and only starts once you approve.
+The runbook covers the Umbraco Cloud and GitHub setup, secrets, private NuGet
+feeds, a workflow template and troubleshooting.
+
 ## Quick Start
 
 Use the full YAML snippet below to get started. Everyone builds differently so
