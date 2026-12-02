@@ -27,12 +27,12 @@
   },
   "scripts": {
     "bundle": "npm run format:write && npm run package",
-    "ci-test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest",
+    "ci-test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest --coverage",
     "coverage": "npx make-coverage-badge --output-path ./badges/coverage.svg",
     "format:write": "npx prettier --write .",
     "format:check": "npx prettier --check .",
     "lint": "npx eslint .",
-    "local-action": "npx @github/local-action . src/main.ts .env",
+    "local-action": "cross-env NODE_OPTIONS=--no-experimental-strip-types npx @github/local-action . src/main.ts .env",
     "package": "npx rollup --config rollup.config.ts --configPlugin @rollup/plugin-typescript",
     "package:watch": "npm run package -- --watch",
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules NODE_NO_WARNINGS=1 npx jest",
@@ -46,7 +46,6 @@
     "@actions/github": "^6.0.0",
     "@actions/io": "^1.1.3",
     "@octokit/rest": "^20.0.0",
-    "glob": "^10.3.10",
     "jszip": "^3.10.1",
     "xml2js": "^0.6.2"
   },

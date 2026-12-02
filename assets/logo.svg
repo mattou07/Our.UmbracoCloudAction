@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Branches deploying to cloud environments">
+  <defs>
+    <path id="cloud" d="M92 176A34 34 0 0 1 86.3 108.5A46 46 0 0 1 176.9 104A36 36 0 0 1 176 176Z"/>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#283A97"/>
+  <g transform="translate(-6 0)">
+    <!-- branches -->
+    <g fill="none" stroke="#BABCD5" stroke-width="12" stroke-linecap="round">
+      <path d="M92 204V88"/>
+      <path d="M92 180C92 146 176 166 176 122"/>
+    </g>
+    <circle cx="92" cy="204" r="16" fill="#BABCD5"/>
+    <!-- one cloud environment per branch -->
+    <use href="#cloud" transform="translate(24.5 5) scale(.5)" fill="#F9F7F4"/>
+    <use href="#cloud" transform="translate(108.5 39) scale(.5)" fill="#F5C1BC"/>
+  </g>
+</svg>
