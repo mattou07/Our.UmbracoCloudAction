@@ -51,9 +51,17 @@ inputs:
     required: false
     default: 'https://api.cloud.umbraco.com'
   base-branch:
-    description: 'Base branch for pull request creation (defaults to main)'
+    description:
+      'Base branch for pull request creation when a deployment fails. Defaults
+      to the branch that triggered the workflow, or the repository default
+      branch when the workflow was not triggered by a branch.'
     required: false
-    default: 'main'
+  github-token:
+    description:
+      'Token used to push the fix branch and open a pull request when a
+      deployment fails. Needs contents: write and pull-requests: write.'
+    required: false
+    default: ${{ github.token }}
   upload-retries:
     description: 'Number of retry attempts for artifact upload (default: 3)'
     required: false
@@ -64,9 +72,10 @@ inputs:
     required: false
     default: '10000'
   upload-timeout:
-    description: 'Timeout in milliseconds for artifact upload (default: 60000)'
+    description:
+      'Timeout in milliseconds for each artifact upload attempt. When not set,
+      it is 60 seconds plus 1 second per MB of artifact.'
     required: false
-    default: '60000'
   nuget-source-name:
     description: 'Name for the NuGet package source (optional)'
     required: false
@@ -86,6 +95,18 @@ inputs:
       repository only, no ".." or absolute paths are allowed.'
     required: false
     default: '.git/,.github/'
+  enable-api-logging:
+    description:
+      'Enable newline-delimited JSON logging for Umbraco Cloud API requests and
+      responses. The log is uploaded as a workflow artifact that anyone with
+      read access to the repository can download. Response bodies of diff
+      requests and signed blob URLs are redacted.'
+    required: false
+    default: 'false'
+  api-log-artifact-name:
+    description: 'Artifact name used when uploading the API NDJSON log file'
+    required: false
+    default: 'umbraco-cloud-api-log'
 
 # Define your outputs here.
 outputs:
