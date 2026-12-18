@@ -2,7 +2,7 @@
 
 GitHub Action (TypeScript, ESM, Node 24) that deploys a zipped site to Umbraco
 Cloud through the CI/CD Flow v2 API: upload artifact → start deployment → poll →
-on failure, explain why and optionally open a fix PR with Cloud's git patch.
+on failure, explain why and optionally open a fix PR with Cloud's Git patch.
 
 ## Commands
 
@@ -21,7 +21,7 @@ on failure, explain why and optionally open a fix PR with Cloud's git patch.
 ## Layout
 
 - `src/main.ts`: reads and validates inputs, runs the three steps.
-- `src/actions/add-artifact.ts`: edits the zip in place (excluded paths,
+- `src/actions/add-artifact.ts`: edits the ZIP in place (excluded paths,
   `.cloud_gitignore`, NuGet feed injection), requires a root `.umbraco`,
   uploads.
 - `src/actions/start-deployment.ts`: starts the deployment; waits if another one
@@ -43,7 +43,8 @@ on failure, explain why and optionally open a fix PR with Cloud's git patch.
 2. Copy `.env.example` to `.env` (gitignored) and fill it in. Inputs are
    `INPUT_<NAME>` with hyphens kept, e.g. `INPUT_EXCLUDED-PATHS`.
 3. `npm run local-action` runs `src/main.ts` through `@github/local-action` with
-   that `.env`. VS Code: the "Debug Action" launch config does the same.
+   that `.env`. Visual Studio Code: the "Debug Action" launch config does the
+   same.
 
 Things that differ from a real runner:
 
@@ -64,10 +65,10 @@ testing.
 
 1. In the Umbraco Cloud portal: Configuration → CI/CD Flow. Copy the project ID
    and create an API key.
-2. Build a source zip of the site with a `.umbraco` file at its root. No
+2. Build a source ZIP of the site with a `.umbraco` file at its root. No
    `.git/`, no `bin/` or `obj/`, under 256 MB.
 3. Set in `.env`:
-   ```
+   ```text
    INPUT_PROJECTID=<project id>
    INPUT_APIKEY=<api key>
    INPUT_FILEPATH=./site.zip
@@ -77,11 +78,11 @@ testing.
    For a private NuGet feed also set `INPUT_NUGET-SOURCE-NAME`, `-URL`,
    `-USERNAME` and `-PASSWORD`. Use a `%SECRET_NAME%` reference to an Umbraco
    Cloud secret for the password, never a literal token.
-4. Keep a copy of the zip: the action rewrites `INPUT_FILEPATH` in place.
+4. Keep a copy of the ZIP: the action rewrites `INPUT_FILEPATH` in place.
 5. `npm run local-action`
 
 A deployment with no file changes completes in about a minute. Package versions
-in the zip must not be lower than those running in Cloud, or Cloud rejects it;
+in the ZIP must not be lower than those running in Cloud, or Cloud rejects it;
 the failure output lists the versions to raise.
 
 ## Rules for changes
@@ -95,7 +96,7 @@ the failure output lists the versions to raise.
   code rather than adding `istanbul ignore`.
 - **Tests are ESM.** Use `jest.unstable_mockModule(...)` then
   `await import(...)`; `jest.mock()` is a no-op here.
-- **No real project data in the repo.** Fixtures, tests and docs must use
+- **No real project data in the repository.** Fixtures, tests and docs must use
   placeholder project names, IDs, hosts and feeds. Never commit `.env`, site
   zips, API logs or anything captured from a real Cloud project.
 - **Secrets:** call `core.setSecret` for new secret inputs; never log request

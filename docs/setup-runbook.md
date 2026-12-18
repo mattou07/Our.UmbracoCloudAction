@@ -13,24 +13,24 @@ file, secret, variable or setting until the user has approved a plan.
 
 1. **Investigate, read-only.** Inspect the repository: existing workflows in
    `.github/workflows`, the `.umbraco` file, solution and web project layout,
-   target .NET version, whether there is an npm front end and how it builds,
+   target .NET version, whether there is an npm frontend and how it builds,
    private NuGet feeds in `NuGet.config`, versioning tooling (GitVersion,
    semantic-release, `Directory.Build.props`), branch naming and existing
    release flow, tests, and any other deployment mechanism for the same
    environment.
 2. **Write a short plan** covering: what you found, which workflow files you
    would add or change, the trigger branch to Cloud environment mapping, how
-   versions will be produced, how the front end and private feed will be
-   handled, and which secrets and variables the user must create.
+   versions will be produced, how the frontend and private feed will be handled,
+   and which secrets and variables the user must create.
 3. **Present options where the project allows more than one way**, each with a
    one-line trade-off and your recommendation. Typical decisions:
    - One workflow per environment, or one workflow that picks the alias from the
      branch.
    - Which branches deploy to which environment, and whether `workflow_dispatch`
      is enough for production.
-   - Versioning: keep what the repo already uses, or add a simple run-number
-     version.
-   - Front end: build in the workflow and merge into the zip, or commit built
+   - Versioning: keep what the repository already uses, or add a simple
+     run-number version.
+   - Frontend: build in the workflow and merge into the ZIP, or commit built
      assets.
    - Private feed: a Cloud secret reference (recommended), or none needed.
    - Fix PRs on failure: enabled with the default token, a custom token, or off.
@@ -45,38 +45,38 @@ file, secret, variable or setting until the user has approved a plan.
 
 The action itself (`mattou07/Our.UmbracoCloudAction`) only does the last mile:
 upload a zipped site, start the deployment, poll it, and on failure explain why
-and optionally open a fix pull request. Building the site and producing the zip
+and optionally open a fix pull request. Building the site and producing the ZIP
 is your workflow's job.
 
 ## 1. What you need before you start
 
-| Item                | Where it comes from                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| Cloud project ID    | Umbraco Cloud portal → project → Configuration → CI/CD Flow                                       |
-| Cloud API key       | Same page, "create API key". Shown once, so copy it immediately                                   |
-| Environment alias   | The Cloud environment you deploy to, e.g. `dev`, `stage`, `live`, or a flexible-environment alias |
-| `.umbraco` file     | Repository root. Must exist and contain a `base = "<path to web project>"` line                   |
-| Admin on the repo   | To create secrets, variables and environments                                                     |
-| Private NuGet feed? | Only if the site restores private packages. Needs a read-only token (see section 3)               |
+| Item                    | Where it comes from                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| Cloud project ID        | Umbraco Cloud portal → project → Configuration → CI/CD Flow                                       |
+| Cloud API key           | Same page, "create API key". Shown once, so copy it immediately                                   |
+| Environment alias       | The Cloud environment you deploy to, e.g. `dev`, `stage`, `live`, or a flexible-environment alias |
+| `.umbraco` file         | Repository root. Must exist and contain a `base = "<path to web project>"` line                   |
+| Admin on the repository | To create secrets, variables and environments                                                     |
+| Private NuGet feed?     | Only if the site restores private packages. Needs a read-only token (see section 3)               |
 
 Check the repository first:
 
 1. A `.umbraco` file at the root. If it is missing, the action fails.
 2. The web project path that `.umbraco` points at builds locally with
    `dotnet build -c Release`.
-3. The repository does not already deploy through Umbraco Cloud's own git remote
+3. The repository does not already deploy through Umbraco Cloud's own Git remote
    or another pipeline for the same environment. Two deployers fight each other.
 
 ## 2. Create the GitHub secrets and variables
 
-Repo → Settings → Secrets and variables → Actions.
+Repository → Settings → Secrets and variables → Actions.
 
-| Kind     | Name                       | Value                                                                |
-| -------- | -------------------------- | -------------------------------------------------------------------- |
-| Secret   | `UMBRACO_CLOUD_API_KEY`    | The API key from the portal                                          |
-| Variable | `UMBRACO_CLOUD_PROJECT_ID` | The project ID (not sensitive)                                       |
-| Variable | `PATH_TO_FRONTEND`         | Only if there is an npm front end: its folder, e.g. `src/Web/Client` |
-| Variable | `PACKAGE_FEED_URL`         | Only for a private NuGet feed: the feed's `index.json` URL           |
+| Kind     | Name                       | Value                                                               |
+| -------- | -------------------------- | ------------------------------------------------------------------- |
+| Secret   | `UMBRACO_CLOUD_API_KEY`    | The API key from the portal                                         |
+| Variable | `UMBRACO_CLOUD_PROJECT_ID` | The project ID (not sensitive)                                      |
+| Variable | `PATH_TO_FRONTEND`         | Only if there is an npm frontend: its folder, e.g. `src/Web/Client` |
+| Variable | `PACKAGE_FEED_URL`         | Only for a private NuGet feed: the feed's `index.json` URL          |
 
 Never put the API key or any token in the workflow file or in a variable.
 
@@ -93,7 +93,7 @@ holding a PAT or app token with `contents: write` and `pull-requests: write`.
 
 Umbraco Cloud's build agent restores packages itself, so it needs credentials
 for any private feed. The action injects a feed entry into `NuGet.config` inside
-the zip. Only one private feed is supported.
+the ZIP. Only one private feed is supported.
 
 1. Create a token with read access to the feed (for GitHub Packages, a classic
    PAT with `read:packages`).
@@ -101,7 +101,7 @@ the zip. Only one private feed is supported.
    `PACKAGE_VIEW_TOKEN` holding that token.
 3. Pass it to the action as `nuget-source-password: '%PACKAGE_VIEW_TOKEN%'`. The
    `%NAME%` form is a reference that Cloud resolves. A literal token here is
-   committed in clear text to the Cloud git repository.
+   committed in clear text to the Cloud Git repository.
 4. For the GitHub runner's own restore step, authenticate with the workflow's
    `secrets.GITHUB_TOKEN` (or a PAT if the feed is in another organisation).
    That is separate from the Cloud-side secret.
@@ -332,16 +332,16 @@ jobs:
 
 Rules that matter, learned from existing setups:
 
-- Keep the zip step and the `publish` job close to the template. The action
-  expects the `.umbraco` file at the zip root and edits the zip in place.
+- Keep the ZIP step and the `publish` job close to the template. The action
+  expects the `.umbraco` file at the ZIP root and edits the ZIP in place.
 - Pin the action to a release tag (`@v1`), not a branch.
 - Exclude `.git/` and `.github/` always (the action's default). Add
-  compiled-away sources (front-end source folders, class library `bin`/`obj`) to
+  compiled-away sources (frontend source folders, class library `bin`/`obj`) to
   `excluded-paths` to keep the Cloud repository clean.
-- If the repo has a `.cloud_gitignore`, the action swaps it in for every
+- If the repository has a `.cloud_gitignore`, the action swaps it in for every
   `.gitignore` in the artifact.
-- Package versions in the zip must not be lower than those already running in
-  Cloud, or Cloud rejects the deployment. Raise them in the repo.
+- Package versions in the ZIP must not be lower than those already running in
+  Cloud, or Cloud rejects the deployment. Raise them in the repository.
 - Keep `noBuildAndRestore: false` unless you accept skipping Cloud's build
   validation.
 
@@ -379,17 +379,17 @@ real deployment, so point it at a test environment.
 
 ## 7. Troubleshooting
 
-| Symptom                                         | Likely cause and fix                                                                                                                                                |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "No .umbraco file" or artifact rejected         | Zip is not rooted at the repo root, or the file is missing. Zip from `${{ github.workspace }}` with `./`                                                            |
-| 401 / 403 from the API                          | Wrong or revoked API key, or the project ID does not match the key                                                                                                  |
-| Zip too large                                   | Cloud limit is 256 MB. Exclude `node_modules`, `bin`, `obj`, media and sources via the zip `-x` list and `excluded-paths`                                           |
-| Package downgrade failure                       | The failure output lists versions to raise. The action may open a fix PR with Cloud's patch or version bumps; review it                                             |
-| NuGet restore fails on Cloud, passes on runner  | Cloud secret missing or misnamed, so `%NAME%` did not resolve. Check the secret in the portal and the name in the input                                             |
-| Deployment waits a long time before starting    | Another deployment is already running on that environment. The action waits for it                                                                                  |
-| Fix PR was not opened                           | The "create pull requests" repo setting is off, the `publish` job lacks `contents: write` / `pull-requests: write`, or the patch did not apply (details are logged) |
-| Timeout                                         | Raise `timeoutSeconds`. Large projects need 3000+                                                                                                                   |
-| Site looks wrong after a "Completed" deployment | Check front-end output was merged into the zip before zipping, and that excluded paths did not remove needed files                                                  |
+| Symptom                                         | Likely cause and fix                                                                                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "No .umbraco file" or artifact rejected         | ZIP is not rooted at the repository root, or the file is missing. ZIP from `${{ github.workspace }}` with `./`                                                            |
+| 401 / 403 from the API                          | Wrong or revoked API key, or the project ID does not match the key                                                                                                        |
+| ZIP too large                                   | Cloud limit is 256 MB. Exclude `node_modules`, `bin`, `obj`, media and sources via the ZIP `-x` list and `excluded-paths`                                                 |
+| Package downgrade failure                       | The failure output lists versions to raise. The action may open a fix PR with Cloud's patch or version bumps; review it                                                   |
+| NuGet restore fails on Cloud, passes on runner  | Cloud secret missing or misnamed, so `%NAME%` did not resolve. Check the secret in the portal and the name in the input                                                   |
+| Deployment waits a long time before starting    | Another deployment is already running on that environment. The action waits for it                                                                                        |
+| Fix PR was not opened                           | The "create pull requests" repository setting is off, the `publish` job lacks `contents: write` / `pull-requests: write`, or the patch did not apply (details are logged) |
+| Timeout                                         | Raise `timeoutSeconds`. Large projects need 3000+                                                                                                                         |
+| Site looks wrong after a "Completed" deployment | Check frontend output was merged into the ZIP before zipping, and that excluded paths did not remove needed files                                                         |
 
 For a deeper investigation, set `enable-api-logging: 'true'` temporarily. It
 uploads a redacted NDJSON log of the API calls as a workflow artifact that
@@ -398,12 +398,12 @@ afterwards.
 
 ## 8. Done checklist
 
-- [ ] `.umbraco` present at the repo root and the `base` path is correct
+- [ ] `.umbraco` present at the repository root and the `base` path is correct
 - [ ] `UMBRACO_CLOUD_API_KEY` secret and `UMBRACO_CLOUD_PROJECT_ID` variable set
 - [ ] Cloud secret created for the private feed password, if one is used
 - [ ] Workflow trigger branch and `targetEnvironmentAlias` agree
 - [ ] `publish` job has `contents: write` and `pull-requests: write`, and the
-      repo allows Actions to create pull requests
+      repository allows Actions to create pull requests
 - [ ] Action pinned to a release tag
 - [ ] A manual run completed with state `Completed` and the change is visible in
       the Cloud environment
